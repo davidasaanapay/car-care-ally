@@ -214,33 +214,53 @@ function SettingsAdmin() {
   );
 }
 
+const INTEGRATIONS: { id: string; label: string; purpose: string }[] = [
+  { id: "stripe", label: "Stripe", purpose: "Driver $29/mo and specialist plan billing" },
+  { id: "resend", label: "Resend", purpose: "Status, invoice and reminder emails" },
+  { id: "ai", label: "AI assistant", purpose: "Chatbot and AI-assisted diagnostics" },
+];
 function KeysAdmin() {
-  const [creds, setCreds] = useState<any[]>([]);
-  useEffect(() => { supabase.from("integration_credentials").select("*").then(({ data }) => setCreds(data ?? [])); }, []);
+  const [status, setStatus] = useState<Record<string, { name: string; set: boolean }[]> | null>(null);
+  const [err, setErr] = useState("");
+  const load = async () => {
+    setErr("");
+    const { data, error } = await supabase.functions.invoke("integration-status");
+    if (error) setErr("Couldn't check key status right now."); else setStatus(data?.status ?? {});
+  };
+  useEffect(() => { load(); }, []);
   return (
     <div>
       <div className="rounded-xl border-2 border-dashed border-primary/30 bg-primary/5 p-5 mb-6">
         <p className="text-sm text-foreground">
-          <strong>Security:</strong> Provider secrets are stored encrypted on the server (.env / Lovable Cloud secrets).
-          They are never sent to the browser and never stored in the database. Use the Lovable backend secrets panel to add or rotate API keys for payments, email, parts pricing, and other integrations.
+          <strong>Security:</strong> Keys live only as server environment variables. Add or rotate them in your backend secrets
+          (e.g. <code>STRIPE_SECRET_KEY</code>, <code>RESEND_API_KEY</code>). For safety this page shows only whether each key is set —
+          never the key, a hash, or any part of it.
         </p>
       </div>
       <AiToggle />
+      <div className="flex justify-end mb-2"><Button size="sm" variant="outline" onClick={load}>Refresh status</Button></div>
+      {err && <p className="text-sm text-destructive mb-2">{err}</p>}
       <div className="space-y-2">
-        {creds.map((c) => (
-          <div key={c.provider} className="rounded-lg border bg-card p-4 flex items-center justify-between">
-            <div>
-              <p className="font-semibold text-foreground capitalize">{c.provider}</p>
-              <p className="text-xs text-muted-foreground">{c.is_configured ? "Configured" : "Not configured"}</p>
+        {INTEGRATIONS.map((i) => {
+          const vars = status?.[i.id] ?? [];
+          const on = vars.length > 0 && vars.every((v) => v.set);
+          return (
+            <div key={i.id} className="rounded-lg border bg-card p-4 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-semibold text-foreground">{i.label}</p>
+                <p className="text-xs text-muted-foreground">{i.purpose}</p>
+                <p className="mt-1 text-xs font-mono text-muted-foreground">
+                  {vars.map((v) => `${v.name} = ${v.set ? "••••••••" : "not set"}`).join("  ·  ") || "…"}
+                </p>
+              </div>
+              <span className={`text-xs px-2 py-1 rounded-full shrink-0 ${status === null ? "bg-muted text-muted-foreground" : on ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"}`}>
+                {status === null ? "Checking…" : on ? "Active" : "Not set"}
+              </span>
             </div>
-            <span className={`text-xs px-2 py-1 rounded-full ${c.is_configured ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"}`}>
-              {c.is_configured ? "Active" : "Pending"}
-            </span>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
-
   );
 }
 

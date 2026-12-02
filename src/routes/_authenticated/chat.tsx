@@ -16,6 +16,8 @@ function ChatPage() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
+  const [live, setLive] = useState(false);
+  useEffect(() => { supabase.from("platform_settings").select("value").eq("key", "ai_enabled").maybeSingle().then(({ data }) => setLive(data?.value === true)); }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -51,7 +53,7 @@ function ChatPage() {
 
   return (
     <div className="flex flex-col h-[calc(100vh-200px)]">
-      <h1 className="font-display text-3xl font-bold text-foreground">CCA Ally — Assistant <span className="ml-2 align-middle text-xs rounded-full bg-accent/10 text-accent px-2 py-0.5">Coming soon</span></h1>
+      <h1 className="font-display text-3xl font-bold text-foreground">CCA Ally — Assistant {!live && <span className="ml-2 align-middle text-xs rounded-full bg-accent/10 text-accent px-2 py-0.5">Coming soon</span>}</h1>
       <p className="mt-1 text-sm text-muted-foreground">Ask anything about your vehicle, repairs, or maintenance.</p>
 
       <div className="mt-6 flex-1 overflow-y-auto rounded-xl border border-border bg-card p-5 space-y-4">
