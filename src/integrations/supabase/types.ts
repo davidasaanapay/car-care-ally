@@ -1303,6 +1303,8 @@ export type Database = {
           appointment_fees_usd: number | null
           appointments_booked: number | null
           fee_per_appointment: number | null
+          marketplace_fees_usd: number | null
+          marketplace_sales_usd: number | null
           paid_usd: number | null
           period: string | null
           plan: string | null

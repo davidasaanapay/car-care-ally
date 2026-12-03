@@ -1,0 +1,10 @@
+{
+  "name": "Car Care Ally",
+  "short_name": "CarCareAlly",
+  "description": "Simply smarter service.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1a3a8a",
+  "icons": [{ "src": "/favicon.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" }]
+}

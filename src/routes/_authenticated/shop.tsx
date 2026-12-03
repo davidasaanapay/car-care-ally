@@ -299,17 +299,17 @@ export function BillingView({ shopId }: { shopId?: string }) {
   }, [shopId]);
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">Monthly plan + $9 per appointment booked. Amounts are calculated automatically from your bookings.</p>
+      <p className="text-sm text-muted-foreground">Monthly plan + $9 per appointment booked + marketplace fee on parts sold (Pro). Amounts are calculated automatically from your bookings.</p>
       <div className="rounded-xl border bg-card overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-secondary/50 text-xs text-muted-foreground"><tr>{!shopId && <th className="p-3 text-left">Business</th>}<th className="p-3 text-left">Month</th><th className="p-3 text-right">Appointments</th><th className="p-3 text-right">Appt fees</th><th className="p-3 text-right">Plan</th><th className="p-3 text-right">Total due</th><th className="p-3 text-right">Paid</th><th className="p-3 text-right">Balance</th></tr></thead>
+          <thead className="bg-secondary/50 text-xs text-muted-foreground"><tr>{!shopId && <th className="p-3 text-left">Business</th>}<th className="p-3 text-left">Month</th><th className="p-3 text-right">Appointments</th><th className="p-3 text-right">Appt fees</th><th className="p-3 text-right">Plan</th><th className="p-3 text-right">Mkt fees</th><th className="p-3 text-right">Total due</th><th className="p-3 text-right">Paid</th><th className="p-3 text-right">Balance</th></tr></thead>
           <tbody>
-            {rows.length === 0 && <tr><td colSpan={8} className="p-4 text-muted-foreground">No bookings yet.</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={9} className="p-4 text-muted-foreground">No bookings yet.</td></tr>}
             {rows.map((r) => (
               <tr key={r.shop_id + r.period} className="border-t">
                 {!shopId && <td className="p-3">{r.shop_name}</td>}
                 <td className="p-3">{r.period}</td><td className="p-3 text-right">{r.appointments_booked}</td>
-                <td className="p-3 text-right">{money(r.appointment_fees_usd)}</td><td className="p-3 text-right">{money(r.subscription_usd)}</td>
+                <td className="p-3 text-right">{money(r.appointment_fees_usd)}</td><td className="p-3 text-right">{money(r.subscription_usd)}</td><td className="p-3 text-right" title={`Sales ${money(r.marketplace_sales_usd)}`}>{money(r.marketplace_fees_usd)}</td>
                 <td className="p-3 text-right font-semibold">{money(r.total_due_usd)}</td><td className="p-3 text-right">{money(r.paid_usd)}</td>
                 <td className="p-3 text-right">{money(Number(r.total_due_usd) - Number(r.paid_usd))}</td>
               </tr>

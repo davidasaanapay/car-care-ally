@@ -29,6 +29,13 @@
       "when": 1796313433598,
       "tag": "0003_restrict_ai_knowledge_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796313489512,
+      "tag": "0004_ledger_marketplace_fees",
+      "breakpoints": true
     }
   ]
 }
