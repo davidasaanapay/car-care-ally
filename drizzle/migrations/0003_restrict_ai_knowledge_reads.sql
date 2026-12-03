@@ -1,0 +1,2 @@
+DROP POLICY IF EXISTS "kb readable" ON public.ai_knowledge;
+CREATE POLICY "Super admins read knowledge base" ON public.ai_knowledge FOR SELECT TO authenticated USING ((select public.is_super_admin((select auth.uid()))));
