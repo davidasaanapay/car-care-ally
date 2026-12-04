@@ -1357,6 +1357,22 @@ export type Database = {
       is_super_admin: { Args: { _user_id: string }; Returns: boolean }
       log_shop_view: { Args: { _shop: string }; Returns: undefined }
       owns_shop: { Args: { _shop: string }; Returns: boolean }
+      public_shops: {
+        Args: { _ids?: string[] }
+        Returns: {
+          business_type: string
+          city: string
+          description: string
+          id: string
+          name: string
+          phone: string
+          rating: number
+          slug: string
+          state: string
+          timezone: string
+          zip: string
+        }[]
+      }
       record_invoice_payment: {
         Args: {
           _channel: string

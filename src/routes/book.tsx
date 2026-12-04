@@ -42,7 +42,7 @@ function BookPage() {
     vehicle_summary: "", shop_id: "", service_type: "Diagnostic", scheduled_for: "", issue_summary: "",
   });
 
-  useEffect(() => { supabase.from("shops").select("id,name,city,state").eq("status", "active").then(({ data }) => setShops(data ?? [])); }, []);
+  useEffect(() => { (supabase as any).rpc("public_shops").then(({ data }) => setShops(data ?? [])); }, []);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();

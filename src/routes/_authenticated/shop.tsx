@@ -362,7 +362,7 @@ function InvoiceComposer({ shopId, appt, onClose, onCreated }: any) {
 
   useEffect(() => {
     supabase.from("appointment_parts").select("*").eq("appointment_id", appt.id).then(({ data }) => {
-      if (data?.length) setItems((cur) => [...cur, ...data.map((p: any) => ({ kind: "part", description: p.title, quantity: Number(p.quantity), unit_price: Number(p.unit_price) }))]);
+      if (data?.length) setItems((cur) => [...cur.filter((r) => r.kind !== "part" || !data.some((p: any) => p.title === r.description)), ...data.map((p: any) => ({ kind: "part", description: p.title, quantity: Number(p.quantity), unit_price: Number(p.unit_price) }))]);
     });
   }, [appt.id]);
   const addRow = () => setItems([...items, { kind: "service", description: "", quantity: 1, unit_price: 0 }]);

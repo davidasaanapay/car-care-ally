@@ -36,6 +36,13 @@
       "when": 1796313489512,
       "tag": "0004_ledger_marketplace_fees",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796342999660,
+      "tag": "0005_public_shop_directory",
+      "breakpoints": true
     }
   ]
 }
