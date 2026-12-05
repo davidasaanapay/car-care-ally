@@ -30,7 +30,7 @@ function ShopsPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    (supabase as any).rpc("public_shops").then(({ data }) => {
+    supabase.rpc("public_shops").then(({ data }) => {
       setShops((data ?? []) as Shop[]);
       setLoading(false);
     });

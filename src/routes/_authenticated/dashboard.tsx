@@ -22,7 +22,7 @@ function Dashboard() {
     setAppts(data ?? []);
     const ids = [...new Set((data ?? []).map((a) => a.shop_id).filter(Boolean))] as string[];
     if (ids.length) {
-      const { data: s } = await (supabase as any).rpc("public_shops", { _ids: ids });
+      const { data: s } = await supabase.rpc("public_shops", { _ids: ids });
       setShops(Object.fromEntries((s ?? []).map((x) => [x.id, x])));
     }
     const { data: inv } = await supabase.from("invoices").select("*").eq("customer_id", user.id);
