@@ -266,6 +266,82 @@ export type Database = {
         }
         Relationships: []
       }
+      customer_email_outbox: {
+        Row: {
+          appointment_id: string | null
+          attempts: number
+          callback_token: string
+          created_at: string
+          customer_id: string | null
+          error_message: string | null
+          guest_email: string | null
+          id: string
+          invoice_id: string | null
+          locked_at: string | null
+          next_attempt_at: string
+          provider_message_id: string | null
+          shop_id: string | null
+          status: string
+          template_data: NonNullable<Json>
+          template_name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          appointment_id?: string | null
+          attempts?: number
+          callback_token?: string
+          created_at?: string
+          customer_id?: string | null
+          error_message?: string | null
+          guest_email?: string | null
+          id?: string
+          invoice_id?: string | null
+          locked_at?: string | null
+          next_attempt_at?: string
+          provider_message_id?: string | null
+          shop_id?: string | null
+          status?: string
+          template_data: NonNullable<Json>
+          template_name: string
+          updated_at?: string
+        }
+        Update: {
+          appointment_id?: string | null
+          attempts?: number
+          callback_token?: string
+          created_at?: string
+          customer_id?: string | null
+          error_message?: string | null
+          guest_email?: string | null
+          id?: string
+          invoice_id?: string | null
+          locked_at?: string | null
+          next_attempt_at?: string
+          provider_message_id?: string | null
+          shop_id?: string | null
+          status?: string
+          template_data?: NonNullable<Json>
+          template_name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_email_outbox_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_email_outbox_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       diagnostics: {
         Row: {
           ai_assessment: string | null
@@ -313,6 +389,56 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      email_delivery_events: {
+        Row: {
+          id: string
+          received_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id: string
+          received_at?: string
+        }
+        Update: {
+          id?: string
+          received_at?: string
+        }
+        Relationships: []
+      }
+      email_send_log: {
+        Row: {
+          created_at: string
+          error_message: string | null
+          id: string
+          message_id: string
+          metadata: NonNullable<Json>
+          recipient_email: string | null
+          status: string
+          template_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          message_id: string
+          metadata?: NonNullable<Json>
+          recipient_email?: string | null
+          status: string
+          template_name: string
+        }
+        Update: {
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          message_id?: string
+          metadata?: NonNullable<Json>
+          recipient_email?: string | null
+          status?: string
+          template_name?: string
+        }
+        Relationships: []
       }
       integration_credentials: {
         Row: {
@@ -1318,6 +1444,62 @@ export type Database = {
       }
     }
     Functions: {
+      claim_customer_email_event: {
+        Args: { _event: string }
+        Returns: {
+          appointment_id: string | null
+          attempts: number
+          callback_token: string
+          created_at: string
+          customer_id: string | null
+          error_message: string | null
+          guest_email: string | null
+          id: string
+          invoice_id: string | null
+          locked_at: string | null
+          next_attempt_at: string
+          provider_message_id: string | null
+          shop_id: string | null
+          status: string
+          template_data: NonNullable<Json>
+          template_name: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "customer_email_outbox"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      claim_customer_emails: {
+        Args: { _appointment?: string }
+        Returns: {
+          appointment_id: string | null
+          attempts: number
+          callback_token: string
+          created_at: string
+          customer_id: string | null
+          error_message: string | null
+          guest_email: string | null
+          id: string
+          invoice_id: string | null
+          locked_at: string | null
+          next_attempt_at: string
+          provider_message_id: string | null
+          shop_id: string | null
+          status: string
+          template_data: NonNullable<Json>
+          template_name: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "customer_email_outbox"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       claim_team_member_invite: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1372,6 +1554,15 @@ export type Database = {
           timezone: string
           zip: string
         }[]
+      }
+      record_customer_email_delivery: {
+        Args: {
+          _event_id: string
+          _occurred_at: string
+          _provider_id: string
+          _status: string
+        }
+        Returns: undefined
       }
       record_invoice_payment: {
         Args: {

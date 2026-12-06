@@ -6,4 +6,6 @@
 - [x] AI chatbot (live once AI is switched on in admin): wire to LOVABLE_API_KEY (already present) / admin-set key, KB-first + auto-learn; test AI-assisted appointment flow
 - [x] Installable from phone browser (home-screen app)
 - [x] End-to-end test (shop signup → booking → stages → parts → invoice → approve → proof → close → billing) passed
-- [ ] Stage-update emails only go to guest bookings; signed-in customers need their account email used (after Resend is set up)
+- [ ] Send booking, stage-change and invoice emails to guests and signed-in customers with persistent delivery tracking.
+- [ ] Remove the identified temporary test shop, appointment, invoice and related records.
+- [ ] Audit launch readiness, fix confirmed issues, and document remaining launch blockers.

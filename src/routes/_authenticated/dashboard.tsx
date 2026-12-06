@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Cpu, Calendar, Car, FileText, MessageSquare, Truck } from "lucide-react";
-import { STAGES, stageIndex, stageLabel, fmtInTz, money } from "@/lib/workflow";
+import { STAGES, stageIndex, stageLabel, fmtInTz, money, notifyCustomer } from "@/lib/workflow";
 
 function Dashboard() {
   useDocumentTitle("Dashboard — Car Care Ally");
@@ -44,6 +44,7 @@ function Dashboard() {
   const setStage = async (id: string, stage: string) => {
     const { error } = await supabase.rpc("customer_set_stage", { _appt: id, _stage: stage });
     if (error) return toast.error(error.message);
+    void notifyCustomer(id);
     toast.success(stageLabel(stage)); load();
   };
 

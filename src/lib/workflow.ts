@@ -46,20 +46,20 @@ export async function uploadProof(userId: string, file: File) {
   return path;
 }
 
-/** Best-effort customer email; silently skipped until email sending is configured. */
-export async function notifyCustomer(to: string | null | undefined, subject: string, html: string) {
-  if (!to) return;
+/** Wake the durable server-side queue; no recipient or message content is trusted from the browser. */
+export async function notifyCustomer(appointmentId: string) {
   try {
-    await supabase.functions.invoke("send-email", { body: { to, subject, html } });
+    const { error } = await supabase.functions.invoke("send-email", { body: { appointment_id: appointmentId } });
+    if (error) console.warn("Customer email remains queued for server retry.");
   } catch {
-    /* email not configured yet */
+    console.warn("Customer email remains queued for server retry.");
   }
 }
 
 export function fmtInTz(value: string | null | undefined, tz?: string) {
   if (!value) return "—";
   try {
-    return new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: tz, timeZoneName: "short" }).format(new Date(value));
+    return new Intl.DateTimeFormat("en-US", { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: tz, timeZoneName: "short" }).format(new Date(value));
   } catch {
     return new Date(value).toLocaleString();
   }

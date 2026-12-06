@@ -41,7 +41,7 @@ function ShopDashboard() {
   }, [shop?.id]);
 
   if (loading || (user && !shopLoaded)) return <p className="text-muted-foreground">Loading…</p>;
-  if (!shop) return (
+  if (!shop || !user) return (
     <div className="rounded-xl border bg-card p-10 text-center">
       <Store className="h-10 w-10 mx-auto text-muted-foreground/40" />
       <p className="mt-3 font-semibold text-foreground">No business profile yet</p>
@@ -83,8 +83,8 @@ function ShopDashboard() {
 
       <div className="mt-6">
         {tab === "board" && <LiveBoard shop={shop} appts={appts} invoices={invoices} onChanged={() => { loadAppts(); loadInvoices(); }} />}
-        {tab === "appointments" && <ApptsList userId={user!.id} shopId={shop.id} appts={appts} isPro={isPro} items={items} onInvoiceCreated={loadInvoices} />}
-        {tab === "invoices" && <InvoicesList userId={user!.id} invoices={invoices} reload={loadInvoices} />}
+        {tab === "appointments" && <ApptsList userId={user.id} shopId={shop.id} appts={appts} isPro={isPro} items={items} onInvoiceCreated={loadInvoices} />}
+        {tab === "invoices" && <InvoicesList userId={user.id} invoices={invoices} reload={loadInvoices} />}
         {tab === "services" && <ServicesMgr shopId={shop.id} />}
         {tab === "marketplace" && isPro && <MarketplaceMgr shopId={shop.id} items={items} setItems={setItems} />}
         {tab === "team" && <TeamMgr shopId={shop.id} team={team} setTeam={setTeam} />}
@@ -103,13 +103,13 @@ function LiveBoard({ shop, appts, invoices, onChanged }: any) {
     if (eta !== undefined) patch.eta = eta ? new Date(eta).toISOString() : null;
     const { error } = await supabase.from("appointments").update(patch).eq("id", a.id);
     if (error) return toast.error(error.message);
-    notifyCustomer(a.guest_email, `Update on your ${a.service_type || "service"}: ${stageLabel(status)}`,
-      `<p>Your vehicle (${a.vehicle_summary || ""}) is now at stage: <strong>${stageLabel(status)}</strong>.</p>${patch.eta ? `<p>Expected completion: ${fmtInTz(patch.eta, shop.timezone)}</p>` : ""}<p>— ${shop.name} via Car Care Ally</p>`);
+    void notifyCustomer(a.id);
     onChanged();
   };
   const close = async (a: any) => {
     const { error } = await supabase.rpc("close_appointment", { _appt: a.id });
     if (error) return toast.error(error.message);
+    void notifyCustomer(a.id);
     toast.success("Appointment closed"); onChanged();
   };
   return (
@@ -377,7 +377,7 @@ function InvoiceComposer({ shopId, appt, onClose, onCreated }: any) {
     setBusy(true);
     const { data: inv, error } = await supabase.from("invoices").insert({
       shop_id: shopId, appointment_id: appt.id, customer_id: appt.customer_id,
-      subtotal, tax, appointment_fee: feeUsd, total, status: "sent", notes,
+      subtotal, tax, appointment_fee: feeUsd, total, status: "draft", notes,
     }).select().single();
     if (error || !inv) { setBusy(false); return toast.error(error?.message ?? "Failed"); }
     if (items.length > 0) {
@@ -385,10 +385,13 @@ function InvoiceComposer({ shopId, appt, onClose, onCreated }: any) {
         invoice_id: inv.id, kind: it.kind, description: it.description,
         quantity: it.quantity, unit_price: it.unit_price, total: it.quantity * it.unit_price,
       }));
-      await supabase.from("invoice_items").insert(rows);
+      const { error: itemError } = await supabase.from("invoice_items").insert(rows);
+      if (itemError) { setBusy(false); return toast.error("Invoice saved as a draft; its items could not be saved. Please contact support."); }
     }
+    const { error: sendError } = await supabase.from("invoices").update({ status: "sent" }).eq("id", inv.id);
+    if (sendError) { setBusy(false); return toast.error(sendError.message); }
     setBusy(false);
-    notifyCustomer(appt.guest_email, "Your invoice is ready for review", `<p>Your invoice of $${total.toFixed(2)} is ready. Sign in to Car Care Ally to approve or dispute it.</p>`);
+    void notifyCustomer(appt.id);
     toast.success(`Invoice #${inv.id.slice(0, 8)} sent`);
     onCreated();
   };

@@ -43,6 +43,20 @@
       "when": 1796342999660,
       "tag": "0005_public_shop_directory",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796517749347,
+      "tag": "0006_customer_email_outbox",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796517882492,
+      "tag": "0007_email_delivery_tracking_webhooks",
+      "breakpoints": true
     }
   ]
 }

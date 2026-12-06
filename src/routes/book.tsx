@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { Calendar, CheckCircle2 } from "lucide-react";
+import { notifyCustomer } from "@/lib/workflow";
 const TIMEZONES: { label: string; value: string }[] = [
   { label: "Eastern (EST/EDT)", value: "America/New_York" },
   { label: "Central (CST/CDT)", value: "America/Chicago" },
@@ -60,8 +61,12 @@ function BookPage() {
     };
     if (user) payload.customer_id = user.id;
     else { payload.guest_name = form.guest_name; payload.guest_email = form.guest_email; payload.guest_phone = form.guest_phone; }
-    const { error } = await supabase.from("appointments").insert(payload);
+    if (!user) payload.id = crypto.randomUUID();
+    const { data, error } = user
+      ? await supabase.from("appointments").insert(payload).select("id").single()
+      : await supabase.from("appointments").insert(payload);
     if (error) return toast.error(error.message);
+    if (user && data?.id) void notifyCustomer(data.id);
     setSuccess(true);
   };
 
