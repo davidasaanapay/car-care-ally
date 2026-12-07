@@ -1,3 +1,13 @@
+import { fromZonedTime, formatInTimeZone } from "date-fns-tz";
+
+export function wallTimeToIso(value: string, timezone: string) {
+  const date = fromZonedTime(value, timezone);
+  if (Number.isNaN(date.getTime()) || formatInTimeZone(date, timezone, "yyyy-MM-dd'T'HH:mm") !== value.slice(0, 16)) {
+    throw new Error("That local time does not exist in the selected timezone. Please choose another time.");
+  }
+  return date.toISOString();
+}
+
 const usDateFormatter = new Intl.DateTimeFormat("en-US", {
   month: "2-digit",
   day: "2-digit",

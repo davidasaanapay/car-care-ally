@@ -5,8 +5,9 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { ShieldCheck, Store, Users, KeyRound, Settings, Plus, Receipt, ScrollText } from "lucide-react";
+import { ShieldCheck, Store, Users, KeyRound, Settings, Plus, Receipt, ScrollText, Mail } from "lucide-react";
 import { BillingView, AuditView } from "./shop";
+import { EmailDeliveryHistory } from "@/components/EmailDeliveryHistory";
 
 function AdminBilling() {
   const [shops, setShops] = useState<any[]>([]);
@@ -55,6 +56,7 @@ function AdminPage() {
     { id: "audit", label: "Audit log", icon: ScrollText },
     { id: "settings", label: "Platform Settings", icon: Settings },
     { id: "keys", label: "API Keys & Integrations", icon: KeyRound },
+    { id: "emails", label: "Email delivery", icon: Mail },
   ] as const;
 
   return (
@@ -78,6 +80,7 @@ function AdminPage() {
         {tab === "audit" && <AuditView />}
         {tab === "settings" && <SettingsAdmin />}
         {tab === "keys" && <KeysAdmin />}
+        {tab === "emails" && <EmailDeliveryHistory />}
       </div>
     </div>
   );

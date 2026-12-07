@@ -1,6 +1,7 @@
 // AI Diagnostics edge function — calls Lovable AI Gateway.
 // Activated automatically; super admin can also disable via platform_settings.
-import "https://deno.land/x/xhr@0.1.0/mod.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { z } from "npm:zod@4.6.6";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -11,7 +12,18 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { vehicle, category, symptoms, errorCode, notes } = await req.json();
+    const url = Deno.env.get("SUPABASE_URL");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!url || !serviceKey) return Response.json({ error: "Diagnostics unavailable" }, { status: 503, headers: corsHeaders });
+    const sb = createClient(url, serviceKey);
+    const token = req.headers.get("Authorization")?.replace(/^Bearer /i, "");
+    const { data: auth } = token ? await sb.auth.getUser(token) : { data: { user: null } };
+    if (!auth.user) return Response.json({ error: "Sign in for AI assessment; guest booking remains available" }, { status: 401, headers: corsHeaders });
+    const { data: flag } = await sb.from("platform_settings").select("value").eq("key", "ai_enabled").maybeSingle();
+    if (flag?.value !== true) return Response.json({ error: "AI assessment is coming soon" }, { status: 503, headers: corsHeaders });
+    const input = z.object({ vehicle: z.object({ year: z.union([z.number(),z.string()]), make: z.string().max(100), model: z.string().max(100) }), category: z.string().max(100), symptoms: z.array(z.string().max(300)).max(30), errorCode: z.string().max(100).optional(), notes: z.string().max(4000).optional() }).safeParse(await req.json());
+    if (!input.success) return Response.json({ error: "Invalid diagnostic details" }, { status: 400, headers: corsHeaders });
+    const { vehicle, category, symptoms, errorCode, notes } = input.data;
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
       return Response.json({ error: "AI not configured" }, { status: 503, headers: corsHeaders });

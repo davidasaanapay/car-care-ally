@@ -57,6 +57,27 @@
       "when": 1796517882492,
       "tag": "0007_email_delivery_tracking_webhooks",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796605520450,
+      "tag": "0008_launch_workflow_permission_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796605577717,
+      "tag": "0009_email_history_and_test_cleanup_exception",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796605729760,
+      "tag": "0010_require_uploaded_payment_proof",
+      "breakpoints": true
     }
   ]
 }

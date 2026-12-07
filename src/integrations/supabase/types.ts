@@ -20,6 +20,7 @@ export type Database = {
           created_at: string
           hits: number
           id: string
+          owner_id: string | null
           question: string
           question_norm: string
           vehicle_context: string | null
@@ -30,6 +31,7 @@ export type Database = {
           created_at?: string
           hits?: number
           id?: string
+          owner_id?: string | null
           question: string
           question_norm: string
           vehicle_context?: string | null
@@ -39,6 +41,7 @@ export type Database = {
           created_at?: string
           hits?: number
           id?: string
+          owner_id?: string | null
           question?: string
           question_norm?: string
           vehicle_context?: string | null
@@ -1301,6 +1304,20 @@ export type Database = {
       }
     }
     Views: {
+      latest_email_status: {
+        Row: {
+          created_at: string | null
+          error_message: string | null
+          id: string | null
+          message_id: string | null
+          metadata: Json | null
+          recipient_email: string | null
+          status: string | null
+          template_name: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       public_shops: {
         Row: {
           accepts_apple_pay: boolean | null

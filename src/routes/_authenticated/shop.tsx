@@ -9,6 +9,8 @@ import { Link } from "react-router-dom";
 import { STAGES, stageLabel, stageIndex, notifyCustomer, fmtInTz, money } from "@/lib/workflow";
 import { PaymentProofDialog } from "@/components/PaymentProofDialog";
 import { MediaUploader } from "@/components/MediaUploader";
+import { wallTimeToIso } from "@/lib/date-time";
+import { formatInTimeZone } from "date-fns-tz";
 
 function ShopDashboard() {
   useDocumentTitle("Specialist Dashboard — Car Care Ally");
@@ -100,7 +102,10 @@ function LiveBoard({ shop, appts, invoices, onChanged }: any) {
   const enRoute = open.filter((a: any) => a.status === "en_route");
   const setStage = async (a: any, status: string, eta?: string) => {
     const patch: any = { status, updated_at: new Date().toISOString() };
-    if (eta !== undefined) patch.eta = eta ? new Date(eta).toISOString() : null;
+    if (eta !== undefined) {
+      try { patch.eta = eta ? wallTimeToIso(eta, shop.timezone) : null; }
+      catch (error) { return toast.error(error instanceof Error ? error.message : "Choose a valid completion time."); }
+    }
     const { error } = await supabase.from("appointments").update(patch).eq("id", a.id);
     if (error) return toast.error(error.message);
     void notifyCustomer(a.id);
@@ -143,7 +148,7 @@ function LiveBoard({ shop, appts, invoices, onChanged }: any) {
                       {STAGES.filter((s) => s.id !== "appointment_closed").map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
                     </select>
                     <label className="text-xs text-muted-foreground flex items-center gap-1">ETA
-                      <input type="datetime-local" defaultValue={a.eta ? new Date(a.eta).toISOString().slice(0, 16) : ""} onBlur={(e) => e.target.value && setStage(a, a.status, e.target.value)} className="rounded-md border border-input bg-background px-2 py-1 text-xs" />
+                      <input type="datetime-local" defaultValue={a.eta ? formatInTimeZone(new Date(a.eta), shop.timezone, "yyyy-MM-dd'T'HH:mm") : ""} onBlur={(e) => e.target.value && setStage(a, a.status, e.target.value)} className="rounded-md border border-input bg-background px-2 py-1 text-xs" />
                     </label>
                     <Button size="sm" variant="outline" disabled={!paid} title={paid ? "" : "Needs a paid invoice with proof of payment"} onClick={() => close(a)}>Close</Button>
                   </div>
@@ -227,7 +232,7 @@ function PartsForAppt({ appt, shopId, items }: any) {
         </select>
         <input type="number" value={qty} onChange={(e) => setQty(e.target.value)} className="w-16 rounded-md border border-input bg-background px-2 py-1.5 text-xs" />
         <select value={verified} onChange={(e) => setVerified(e.target.value)} className="rounded-md border border-input bg-background px-2 py-1.5 text-xs">
-          <option value="human">Confirmed by specialist</option><option value="ai">Confirmed by AI diagnostics</option>
+          <option value="human">Confirmed by specialist</option>
         </select>
         <Button size="sm" variant="outline" onClick={add}>Add part</Button>
       </div>

@@ -2,6 +2,7 @@
 // Finds vehicles with upcoming service or tag renewals (within 14 days) and logs reminders.
 // Sends email if Resend is configured (otherwise just logs).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -10,9 +11,12 @@ const corsHeaders = {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  const denied = authenticateCronRequest(req);
+  if (denied) return new Response("Unauthorized", { status: denied.status, headers: corsHeaders });
   try {
-    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-    const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
+    const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!SUPABASE_URL || !SERVICE_KEY) return Response.json({ error: "Server configuration unavailable" }, { status: 503, headers: corsHeaders });
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
     const supabase = createClient(SUPABASE_URL, SERVICE_KEY);
 

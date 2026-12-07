@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { Calendar, CheckCircle2 } from "lucide-react";
 import { notifyCustomer } from "@/lib/workflow";
+import { wallTimeToIso } from "@/lib/date-time";
 const TIMEZONES: { label: string; value: string }[] = [
   { label: "Eastern (EST/EDT)", value: "America/New_York" },
   { label: "Central (CST/CDT)", value: "America/Chicago" },
@@ -48,13 +49,14 @@ function BookPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.scheduled_for) return toast.error("Please pick a date and time.");
+    let scheduledFor: string;
+    try { scheduledFor = wallTimeToIso(form.scheduled_for, tz); }
+    catch (error) { return toast.error(error instanceof Error ? error.message : "Please choose a valid appointment time."); }
     const payload: any = {
       shop_id: form.shop_id || null,
       vehicle_summary: form.vehicle_summary,
       service_type: form.service_type,
-      // datetime-local has no tz info; treat the value as wall-clock in chosen tz.
-      // For simplicity, pass as ISO using browser local; admin can normalize per shop.
-      scheduled_for: new Date(form.scheduled_for).toISOString(),
+      scheduled_for: scheduledFor,
       issue_summary: form.issue_summary,
       notes: `Timezone: ${tz}`,
       status: "requested",
